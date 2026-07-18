@@ -9,6 +9,7 @@ import {
   DeleteCaptchaTaskParams,
 } from "@workspace/api-zod";
 import { solveCaptcha } from "../../lib/openrouter";
+import { solveRecaptchaV3 } from "../../lib/recaptcha-v3";
 import { randomUUID } from "crypto";
 
 const router: IRouter = Router();
@@ -235,6 +236,51 @@ router.post("/captcha/tasks/:taskId/delete", async (req, res): Promise<void> => 
   }
 
   res.sendStatus(204);
+});
+
+// POST /captcha/solve/v3 — reCAPTCHA v3 bypass via HTTP (no browser needed)
+router.post("/captcha/solve/v3", async (req, res): Promise<void> => {
+  const { anchorUrl } = req.body ?? {};
+
+  if (!anchorUrl || typeof anchorUrl !== "string") {
+    res.status(400).json({
+      error: "anchorUrl is required. Find it in the browser Network tab filtering for 'anchor' on any page with reCAPTCHA v3.",
+    });
+    return;
+  }
+
+  if (!anchorUrl.includes("google.com/recaptcha") && !anchorUrl.includes("recaptcha.net/recaptcha")) {
+    res.status(400).json({ error: "anchorUrl must be a valid Google reCAPTCHA anchor URL" });
+    return;
+  }
+
+  try {
+    const result = await solveRecaptchaV3(anchorUrl);
+
+    const [inserted] = await db
+      .insert(captchaTasksTable)
+      .values({
+        id: randomUUID(),
+        type: "recaptcha",
+        status: "solved",
+        imageUrl: anchorUrl,
+        solution: result.token,
+        confidence: 0.9,
+        solveTimeMs: result.solveTimeMs,
+      })
+      .returning();
+
+    res.json({
+      taskId: inserted.id,
+      token: result.token,
+      siteKey: result.siteKey,
+      solveTimeMs: result.solveTimeMs,
+      status: "solved",
+    });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Unknown error";
+    res.status(502).json({ error: msg });
+  }
 });
 
 export default router;
