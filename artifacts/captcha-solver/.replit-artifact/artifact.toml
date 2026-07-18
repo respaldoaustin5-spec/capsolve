@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Captcha Solver"
+version = "1.0.0"
+id = "artifacts/captcha-solver"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19822
+
+[services.development]
+run = "pnpm --filter @workspace/captcha-solver run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/captcha-solver", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/captcha-solver/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19822"
+BASE_PATH = "/"
