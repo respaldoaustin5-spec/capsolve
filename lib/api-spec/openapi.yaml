@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: zCaptcha Solver API - AI-powered CAPTCHA resolution service
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: captcha
+    description: CAPTCHA solving operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,150 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /captcha/solve:
+    post:
+      operationId: solveCaptcha
+      tags: [captcha]
+      summary: Solve a CAPTCHA synchronously
+      description: Submit a CAPTCHA image (base64 or URL) and receive the solution immediately
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaptchaInput"
+      responses:
+        "200":
+          description: CAPTCHA solved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptchaResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Solving failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /captcha/task:
+    post:
+      operationId: createCaptchaTask
+      tags: [captcha]
+      summary: Create an async CAPTCHA solving task
+      description: Submit a CAPTCHA and get a task ID to poll for the result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaptchaInput"
+      responses:
+        "202":
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskCreated"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /captcha/tasks/{taskId}:
+    get:
+      operationId: getCaptchaTask
+      tags: [captcha]
+      summary: Get task status and result
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Task status and result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptchaTask"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /captcha/history:
+    get:
+      operationId: listCaptchaHistory
+      tags: [captcha]
+      summary: Get recent CAPTCHA solving history
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+            enum: [solved, failed, pending, null]
+      responses:
+        "200":
+          description: List of recent tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CaptchaTask"
+
+  /captcha/stats:
+    get:
+      operationId: getCaptchaStats
+      tags: [captcha]
+      summary: Get overall solving statistics
+      responses:
+        "200":
+          description: Solving statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptchaStats"
+
+  /captcha/tasks/{taskId}/delete:
+    post:
+      operationId: deleteCaptchaTask
+      tags: [captcha]
+      summary: Delete a task from history
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Task deleted
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +180,133 @@ components:
       required:
         - status
 
+    CaptchaInput:
+      type: object
+      description: Input for CAPTCHA solving
+      properties:
+        imageBase64:
+          type: ["string", "null"]
+          description: Base64-encoded image (with or without data URI prefix)
+        imageUrl:
+          type: ["string", "null"]
+          description: Publicly accessible URL of the CAPTCHA image
+        type:
+          type: string
+          enum: [image_text, math, audio, recaptcha, hcaptcha, auto]
+          default: auto
+          description: Type of CAPTCHA to solve
+        hint:
+          type: ["string", "null"]
+          description: Optional hint about what to solve (e.g. "select all traffic lights")
+      required:
+        - type
+
+    CaptchaResult:
+      type: object
+      properties:
+        taskId:
+          type: string
+        solution:
+          type: string
+          description: The solved CAPTCHA text or answer
+        confidence:
+          type: number
+          description: Confidence score 0-1
+        solveTimeMs:
+          type: integer
+          description: Time taken to solve in milliseconds
+        type:
+          type: string
+        status:
+          type: string
+          enum: [solved, failed]
+      required:
+        - taskId
+        - solution
+        - confidence
+        - solveTimeMs
+        - type
+        - status
+
+    TaskCreated:
+      type: object
+      properties:
+        taskId:
+          type: string
+        status:
+          type: string
+          enum: [pending]
+      required:
+        - taskId
+        - status
+
+    CaptchaTask:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+          enum: [pending, solved, failed]
+        solution:
+          type: ["string", "null"]
+        confidence:
+          type: ["number", "null"]
+        solveTimeMs:
+          type: ["integer", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        hint:
+          type: ["string", "null"]
+        error:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - status
+        - createdAt
+        - updatedAt
+
+    CaptchaStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        solved:
+          type: integer
+        failed:
+          type: integer
+        pending:
+          type: integer
+        successRate:
+          type: number
+        avgSolveTimeMs:
+          type: ["integer", "null"]
+        todayTotal:
+          type: integer
+        todaySolved:
+          type: integer
+      required:
+        - total
+        - solved
+        - failed
+        - pending
+        - successRate
+        - todayTotal
+        - todaySolved
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
