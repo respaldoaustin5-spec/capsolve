@@ -42,7 +42,7 @@ export default function Docs() {
         <div className="mb-10">
           <h1 className="text-4xl font-bold font-display text-foreground">API Reference</h1>
           <p className="text-muted-foreground mt-3 text-lg leading-relaxed max-w-2xl">
-            Integrate zCaptcha into your automation pipelines. We provide a REST API for language-agnostic usage, and a typed Node.js SDK for instant integration.
+            Integrate Capsolve into your automation pipelines. We provide a REST API for language-agnostic usage, and a typed Node.js SDK for instant integration.
           </p>
         </div>
 
@@ -59,18 +59,17 @@ export default function Docs() {
             <Card className="bg-card/40 border-border/50 backdrop-blur-sm">
               <CardContent className="p-6">
                 <p className="text-muted-foreground mb-4">
-                  The official <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-sm">zcaptcha-solver</code> package provides a robust wrapper with automatic polling and typescript definitions.
+                  The official <code className="text-primary bg-primary/10 px-1.5 py-0.5 rounded text-sm">capsolve</code> package provides a robust wrapper with automatic polling and typescript definitions.
                 </p>
                 
                 <h3 className="text-sm font-mono text-foreground mt-6 mb-2 uppercase tracking-wider">1. Installation</h3>
-                <CodeBlock code="npm install zcaptcha-solver" />
+                <CodeBlock code="npm install capsolve" />
                 
                 <h3 className="text-sm font-mono text-foreground mt-8 mb-2 uppercase tracking-wider">2. Usage</h3>
-                <CodeBlock language="javascript" code={`import { ZCaptcha } from 'zcaptcha-solver';
+                <CodeBlock language="javascript" code={`import { Capsolve } from 'capsolve';
 
-const captcha = new ZCaptcha({ 
-  baseUrl: 'https://your-deployment.replit.app/api',
-  // apiKey: process.env.ZCAPTCHA_API_KEY // Optional if configured
+const captcha = new Capsolve({ 
+  baseUrl: 'https://your-deployment.replit.app/api'
 });
 
 async function run() {

@@ -21,7 +21,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <Zap className="size-4 text-primary" />
             </div>
             <span className="font-display font-bold text-lg tracking-tight">
-              zCaptcha<span className="text-primary">.</span>
+              Capsolve<span className="text-primary">.</span>
             </span>
           </Link>
         </div>

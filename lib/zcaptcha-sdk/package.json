@@ -1,5 +1,5 @@
 {
-  "name": "zcaptcha-solver",
+  "name": "capsolve",
   "version": "1.0.0",
   "description": "AI-powered CAPTCHA solver SDK — resolve image, math, reCAPTCHA and hCaptcha automatically",
   "main": "./dist/index.js",

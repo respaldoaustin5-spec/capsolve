@@ -1,12 +1,12 @@
 /**
- * zCaptcha Solver SDK
+ * Capsolve SDK
  * AI-powered CAPTCHA resolution for developers
  *
  * @example
  * ```ts
- * import { ZCaptcha } from 'zcaptcha-solver';
+ * import { Capsolve } from 'capsolve';
  *
- * const captcha = new ZCaptcha({ baseUrl: 'https://your-deployment.replit.app/api' });
+ * const captcha = new Capsolve({ baseUrl: 'https://your-deployment.replit.app/api' });
  *
  * // Solve from URL
  * const result = await captcha.solve({ imageUrl: 'https://example.com/captcha.png' });
@@ -66,29 +66,32 @@ export interface CaptchaStats {
   todaySolved: number;
 }
 
-export interface ZCaptchaConfig {
-  /** Base URL of your zCaptcha deployment, e.g. https://my-app.replit.app/api */
+export interface CapsolveConfig {
+  /** Base URL of your Capsolve deployment, e.g. https://my-app.replit.app/api */
   baseUrl: string;
   /** Optional fetch timeout in milliseconds (default: 30000) */
   timeout?: number;
 }
 
-export class ZCaptchaError extends Error {
+export class CapsolveError extends Error {
   constructor(
     message: string,
     public readonly status?: number,
     public readonly body?: unknown
   ) {
     super(message);
-    this.name = "ZCaptchaError";
+    this.name = "CapsolveError";
   }
 }
 
-export class ZCaptcha {
+// Keep old names as aliases for backward compatibility
+export { CapsolveConfig as ZCaptchaConfig, CapsolveError as ZCaptchaError };
+
+export class Capsolve {
   private readonly baseUrl: string;
   private readonly timeout: number;
 
-  constructor(config: ZCaptchaConfig) {
+  constructor(config: CapsolveConfig) {
     this.baseUrl = config.baseUrl.replace(/\/$/, "");
     this.timeout = config.timeout ?? 30000;
   }
@@ -110,7 +113,7 @@ export class ZCaptcha {
       const body = await res.json();
 
       if (!res.ok) {
-        throw new ZCaptchaError(
+        throw new CapsolveError(
           (body as { error?: string }).error ?? `HTTP ${res.status}`,
           res.status,
           body
@@ -123,13 +126,14 @@ export class ZCaptcha {
     }
   }
 
+
   /**
    * Solve a CAPTCHA synchronously.
    * The request waits until the AI has processed the image and returns the solution.
    */
   async solve(options: SolveOptions): Promise<SolveResult> {
     if (!options.imageUrl && !options.imageBase64) {
-      throw new ZCaptchaError("Either imageUrl or imageBase64 must be provided");
+      throw new CapsolveError("Either imageUrl or imageBase64 must be provided");
     }
 
     return this.request<SolveResult>("/captcha/solve", {
@@ -149,7 +153,7 @@ export class ZCaptcha {
    */
   async createTask(options: SolveOptions): Promise<{ taskId: string; status: "pending" }> {
     if (!options.imageUrl && !options.imageBase64) {
-      throw new ZCaptchaError("Either imageUrl or imageBase64 must be provided");
+      throw new CapsolveError("Either imageUrl or imageBase64 must be provided");
     }
 
     return this.request<{ taskId: string; status: "pending" }>("/captcha/task", {
@@ -190,7 +194,7 @@ export class ZCaptcha {
       await new Promise((r) => setTimeout(r, pollIntervalMs));
     }
 
-    throw new ZCaptchaError(`Task ${taskId} did not complete within ${maxWaitMs}ms`);
+    throw new CapsolveError(`Task ${taskId} did not complete within ${maxWaitMs}ms`);
   }
 
   /**
@@ -222,4 +226,6 @@ export class ZCaptcha {
   }
 }
 
-export default ZCaptcha;
+// Alias for backward compatibility
+export { Capsolve as ZCaptcha };
+export default Capsolve;

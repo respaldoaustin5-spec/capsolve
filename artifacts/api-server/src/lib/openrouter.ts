@@ -46,7 +46,7 @@ async function callOpenRouter(
       Authorization: `Bearer ${OPENROUTER_API_KEY}`,
       "Content-Type": "application/json",
       "HTTP-Referer": "https://zcaptcha.replit.app",
-      "X-Title": "zCaptcha Solver",
+      "X-Title": "Capsolve",
     },
     body: JSON.stringify({
       model,

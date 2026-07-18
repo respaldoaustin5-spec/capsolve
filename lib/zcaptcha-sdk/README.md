@@ -1,20 +1,20 @@
-# zcaptcha-solver
+# capsolve
 
-AI-powered CAPTCHA solver SDK. Automatically resolves image text, math, reCAPTCHA, and hCaptcha challenges using vision AI models.
+AI-powered CAPTCHA solver SDK. Automatically resolves image text, math, reCAPTCHA, and hCaptcha challenges using free vision AI models.
 
 ## Install
 
 ```bash
-npm install zcaptcha-solver
+npm install capsolve
 ```
 
 ## Quick Start
 
 ```ts
-import { ZCaptcha } from 'zcaptcha-solver';
+import { Capsolve } from 'capsolve';
 
-const captcha = new ZCaptcha({
-  baseUrl: 'https://your-zcaptcha-deployment.replit.app/api'
+const captcha = new Capsolve({
+  baseUrl: 'https://your-capsolve-deployment.replit.app/api'
 });
 
 // Solve from URL (synchronous)
@@ -30,11 +30,11 @@ console.log(result.solveTimeMs); // 1423
 
 ## API Reference
 
-### `new ZCaptcha(config)`
+### `new Capsolve(config)`
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `baseUrl` | `string` | URL to your deployed zCaptcha instance |
+| `baseUrl` | `string` | URL to your deployed Capsolve instance |
 | `timeout` | `number` | Fetch timeout in ms (default: 30000) |
 
 ### `.solve(options)` → `SolveResult`
@@ -82,20 +82,18 @@ Gets aggregate stats (total, success rate, avg time).
 ## Error Handling
 
 ```ts
-import { ZCaptcha, ZCaptchaError } from 'zcaptcha-solver';
+import { Capsolve, CapsolveError } from 'capsolve';
 
 try {
   const result = await captcha.solve({ imageUrl: '...' });
 } catch (err) {
-  if (err instanceof ZCaptchaError) {
+  if (err instanceof CapsolveError) {
     console.error(err.message, err.status);
   }
 }
 ```
 
 ## REST API
-
-You can also call the API directly:
 
 ```bash
 curl -X POST https://your-deployment.replit.app/api/captcha/solve \
